@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المشاعر - Hosseini Assist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6; /* لون بنفسجي هادئ للمشاعر */
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .back-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .emotion-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 25px 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .emotion-card:active {
+            transform: scale(0.9);
+            background: var(--primary);
+        }
+        .emoji {
+            font-size: 45px;
+            display: block;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+        .emotion-card span {
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">✕</a>
+        <h2>كيف تشعر الآن؟</h2>
+    </div>
+
+    <div class="grid">
+        <div class="emotion-card" onclick="express('أنا أشعر بالسعادة')">
+            <span class="emoji">😊</span>
+            <span>سعيد</span>
+        </div>
+        <div class="emotion-card" onclick="express('أنا أشعر بالحزن')">
+            <span class="emoji">😔</span>
+            <span>حزين</span>
+        </div>
+        <div class="emotion-card" onclick="express('أنا أشعر بالتعب')">
+            <span class="emoji">😴</span>
+            <span>متعب</span>
+        </div>
+        <div class="emotion-card" onclick="express('أنا أشعر بالألم')">
+            <span class="emoji">🤒</span>
+            <span>مريض</span>
+        </div>
+        <div class="emotion-card" onclick="express('أنا أشعر بالغضب')">
+            <span class="emoji">😠</span>
+            <span>غاضب</span>
+        </div>
+        <div class="emotion-card" onclick="express('أنا أشعر بالخوف')">
+            <span class="emoji">😨</span>
+            <span>خائف</span>
+        </div>
+    </div>
+
+    <script>
+            // 1. إلغاء أي نطق سابق معلق لتجنب التعليق
+    window.speechSynthesis.cancel();
+
+        function express(message) {
+            // اهتزاز للتفاعل
+            if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
+            
+            // نطق الحالة النفسية
+            const msg = new SpeechSynthesisUtterance(message);
+            msg.lang = 'ar-SA';
+            window.speechSynthesis.speak(msg);
+
+            // تغيير لون الخلفية مؤقتاً كنوع من التفاعل البصري
+            document.body.style.transition = "0.5s";
+            if(message.includes('سعيد')) document.body.style.backgroundColor = "#14532d";
+            else if(message.includes('غضب')) document.body.style.backgroundColor = "#7f1d1d";
+            
+            setTimeout(() => {
+                document.body.style.backgroundColor = "";
+            }, 1000);
+        }
+        function speak(text) {
+    // 1. إلغاء أي نطق سابق معلق لتجنب التعليق
+    window.speechSynthesis.cancel();
+
+    const msg = new SpeechSynthesisUtterance(text);
+    
+    // 2. تحديد اللغة بوضوح (العربية)
+    msg.lang = 'ar-SA';
+    msg.rate = 0.9; // سرعة هادئة
+    msg.pitch = 1;  // طبقة صوت طبيعية
+
+    // 3. التأكد من وجود أصوات محملة في المتصفح
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+        msg.voice = voices.find(v => v.lang.includes('ar')) || voices[0];
+    }
+
+    // 4. تشغيل النطق
+    window.speechSynthesis.speak(msg);
+
+    // 5. إضافة الاهتزاز كدليل بصري وملموس
+    if (navigator.vibrate) navigator.vibrate(50);
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأمور الحياتية - Hosseini Assist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b; /* لون برتقالي دافئ للحياة اليومية */
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .back-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .section-title {
+            font-size: 14px;
+            color: var(--primary);
+            margin: 20px 0 10px 0;
+            font-weight: bold;
+            border-right: 3px solid var(--primary);
+            padding-right: 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .life-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .life-card:active { transform: scale(0.92); border-color: var(--primary); }
+        .life-card .emoji { font-size: 35px; display: block; margin-bottom: 5px; }
+        .life-card span { font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">✕</a>
+        <h2>الأمور الحياتية</h2>
+    </div>
+
+    <div class="section-title">في المنزل</div>
+    <div class="grid">
+        <div class="life-card" onclick="action('أنا جائع، أريد طعاماً')">
+            <span class="emoji">🍽️</span>
+            <span>أريد طعاماً</span>
+        </div>
+        <div class="life-card" onclick="action('أريد شرب الماء')">
+            <span class="emoji">💧</span>
+            <span>أريد ماءً</span>
+        </div>
+        <div class="life-card" onclick="action('أريد أن أنام')">
+            <span class="emoji">🛌</span>
+            <span>أريد النوم</span>
+        </div>
+        <div class="life-card" onclick="action('افتح الباب من فضلك')">
+            <span class="emoji">🚪</span>
+            <span>افتح الباب</span>
+        </div>
+    </div>
+
+    <div class="section-title">خارج المنزل</div>
+    <div class="grid">
+        <div class="life-card" onclick="action('أريد الذهاب إلى الطبيب')">
+            <span class="emoji">🏥</span>
+            <span>أحتاج طبيباً</span>
+        </div>
+        <div class="life-card" onclick="action('من فضلك، ساعدني في الطريق')">
+            <span class="emoji">🆘</span>
+            <span>طلب مساعدة</span>
+        </div>
+        <div class="life-card" onclick="action('أريد الذهاب إلى المسجد')">
+            <span class="emoji">🕌</span>
+            <span>المسجد</span>
+        </div>
+        <div class="life-card" onclick="action('أين دورة المياه؟')">
+            <span class="emoji">🚻</span>
+            <span>دورة المياه</span>
+        </div>
+    </div>
+
+    <script>
+        // تنشيط محرك الصوت فور التحميل
+        window.speechSynthesis.getVoices();
+        function action(message) {
+            // اهتزاز للتأكيد
+            if (navigator.vibrate) navigator.vibrate(100);
+            
+            // نطق الجملة ليسمعها الطرف الآخر
+            const msg = new SpeechSynthesisUtterance(message);
+            msg.lang = 'ar-SA';
+            window.speechSynthesis.speak(msg);
+
+            // يمكن إضافة إشعار بصري سريع أيضاً
+            console.log("قيل: " + message);
+        }
+        function speak(text) {
+    // 1. إلغاء أي نطق سابق معلق لتجنب التعليق
+    window.speechSynthesis.cancel();
+
+    const msg = new SpeechSynthesisUtterance(text);
+    
+    // 2. تحديد اللغة بوضوح (العربية)
+    msg.lang = 'ar-SA';
+    msg.rate = 0.9; // سرعة هادئة
+    msg.pitch = 1;  // طبقة صوت طبيعية
+
+    // 3. التأكد من وجود أصوات محملة في المتصفح
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+        msg.voice = voices.find(v => v.lang.includes('ar')) || voices[0];
+    }
+
+    // 4. تشغيل النطق
+    window.speechSynthesis.speak(msg);
+
+    // 5. إضافة الاهتزاز كدليل بصري وملموس
+    if (navigator.vibrate) navigator.vibrate(50);
+}
+    </script>
+</body>
+</html>

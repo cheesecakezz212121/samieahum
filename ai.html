@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vision - Hosseini Office</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/ml5@latest/dist/ml5.min.js"></script>
+    <style>
+        :root { --primary: #10b981; --accent: #3b82f6; --dark: #0f172a; }
+        body { font-family: 'Cairo', sans-serif; background: var(--dark); color: white; margin: 0; padding: 15px; }
+        
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .back-btn { background: rgba(255,255,255,0.1); color: white; width: 40px; height: 40px; border-radius: 50%; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+
+        /* القسم الأول: الكاميرا والتعرف */
+        .camera-section {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--accent);
+            margin-bottom: 10px;
+        }
+        #video { width: 100%; height: 100%; object-fit: cover; }
+        .scan-line { position: absolute; top: 0; width: 100%; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: scan 3s linear infinite; }
+
+        /* القسم الثاني: نتيجة الترجمة (لغة الإشارة) */
+        .sign-result-section {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid var(--primary);
+            min-height: 180px;
+            margin-bottom: 15px;
+        }
+        #signImg { width: 140px; height: 140px; object-fit: contain; display: none; margin: 0 auto; border-radius: 10px; }
+        #detectedText { color: var(--primary); font-weight: bold; font-size: 18px; margin-top: 10px; }
+
+        /* القسم الثالث: الإدخال اليدوي */
+        .input-box { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #334155; background: #1e293b; color: white; margin-bottom: 10px; box-sizing: border-box; }
+        
+        .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: bold; font-family: 'Cairo'; cursor: pointer; margin-bottom: 8px; }
+        .btn-capture { background: var(--accent); color: white; }
+        .btn-convert { background: var(--primary); color: white; }
+
+        @keyframes scan { from { top: 0; } to { top: 100%; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">✕</a>
+        <h3>المساعد البصري الذكي</h3>
+    </div>
+
+    <div class="camera-section">
+        <video id="video" autoplay playsinline></video>
+        <div class="scan-line"></div>
+    </div>
+    <button class="btn btn-capture" onclick="captureAndIdentify()">التقاط وتحليل الشيء</button>
+
+    <div class="sign-result-section">
+        <p id="status">الذكاء الاصطناعي جاهز...</p>
+        <img id="signImg" src="" alt="Sign Image">
+        <div id="detectedText"></div>
+    </div>
+
+    <input type="text" id="manualInput" class="input-box" placeholder="أو اكتب الكلمة يدوياً...">
+    <button class="btn btn-convert" onclick="manualTranslate()">تحويل الكلمة</button>
+
+    <script>
+        let classifier;
+        let video;
+
+        // 1. القاموس (اربط الكلمات بصورك)
+        const dictionary = {
+            "cell phone": { ar: "موبايل", img: "mobile_sign.png" },
+            "laptop": { ar: "لابتوب", img: "laptop_sign.png" },
+            "bottle": { ar: "زجاجة", img: "water.png" },
+            "cup": { ar: "كوب", img: "cup_sign.png" },
+            "شمس": { ar: "شمس", img: "sun_sign.png" }
+        };
+
+        // 2. تشغيل الموديل والكاميرا
+        async function setup() {
+            video = document.getElementById('video');
+            classifier = ml5.imageClassifier('MobileNet', video, () => {
+                document.getElementById('status').innerText = "تم تفعيل الكاميرا والذكاء الاصطناعي";
+            });
+            
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            video.srcObject = stream;
+        }
+
+        // 3. التقاط وتحليل
+        function captureAndIdentify() {
+            document.getElementById('status').innerText = "جاري التعرف...";
+            classifier.classify((err, results) => {
+                if (err) return;
+                
+                let label = results[0].label.toLowerCase().split(',')[0];
+                updateDisplay(label);
+            });
+        }
+
+        // 4. تحديث الشاشة الثانية
+        function updateDisplay(label) {
+            const resultImg = document.getElementById('signImg');
+            const resultText = document.getElementById('detectedText');
+            const status = document.getElementById('status');
+
+            if (dictionary[label]) {
+                resultImg.src = dictionary[label].img;
+                resultImg.style.display = "block";
+                resultText.innerText = "الإشارة: " + dictionary[label].ar;
+                status.innerText = "تم التعرف على: " + dictionary[label].ar;
+                speak(dictionary[label].ar);
+            } else {
+                resultImg.style.display = "none";
+                resultText.innerText = "الشيء المكتشف: " + label;
+                status.innerText = "هذا الشيء غير موجود في قاموس الإشارة";
+            }
+        }
+
+        function manualTranslate() {
+            const val = document.getElementById('manualInput').value;
+            updateDisplay(val);
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'ar-SA';
+            window.speechSynthesis.speak(msg);
+        }
+
+        setup();
+    </script>
+</body>
+</html>

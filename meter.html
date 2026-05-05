@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ميزان الصوت - Hosseini Assist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --safe: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0f172a;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--dark-bg);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .header { align-self: flex-start; display: flex; align-items: center; gap: 15px; margin-bottom: 40px; }
+        .back-btn { background: rgba(255,255,255,0.1); color: white; width: 40px; height: 40px; border-radius: 50%; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+
+        /* حاوية الميزان */
+        .meter-box {
+            width: 100%;
+            max-width: 300px;
+            height: 40px;
+            background: #1e293b;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        #fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--safe), var(--warning), var(--danger));
+            transition: width 0.1s ease-out;
+        }
+        .db-text { font-size: 48px; font-weight: bold; margin: 20px 0; color: var(--accent); }
+        .label { opacity: 0.7; font-size: 16px; }
+        
+        .start-btn {
+            margin-top: auto;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 18px;
+            font-family: 'Cairo';
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">✕</a>
+        <h2>ميزان الصوت الرقمي</h2>
+    </div>
+
+    <div class="db-text" id="dbDisplay">0</div>
+    <div class="label">ديسيبل (dB)</div>
+
+    <div class="meter-box" style="margin-top: 30px;">
+        <div id="fill"></div>
+    </div>
+
+    <p id="feedback" style="margin-top: 20px; font-weight: bold;">اضغط للبدء في القياس</p>
+
+    <button class="start-btn" id="startBtn">بدء الميزان</button>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const fill = document.getElementById('fill');
+        const dbDisplay = document.getElementById('dbDisplay');
+        const feedback = document.getElementById('feedback');
+
+startBtn.onclick = async () => {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        
+        // حل مشكلة تعليق الصوت في بعض المتصفحات
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioContext.state === 'suspended') {
+            await audioContext.resume();
+        }
+
+        const analyser = audioContext.createAnalyser();
+        const microphone = audioContext.createMediaStreamSource(stream);
+        
+        microphone.connect(analyser);
+        analyser.fftSize = 256;
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        startBtn.style.visibility = 'hidden'; // إخفاء الزرار بدل حذفه للحفاظ على التنسيق
+
+        function updateMeter() {
+            analyser.getByteFrequencyData(dataArray);
+            let values = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                values += dataArray[i];
+            }
+            let average = values / dataArray.length;
+            
+            let percentage = Math.min((average / 128) * 100, 100);
+            fill.style.width = percentage + "%";
+            dbDisplay.innerText = Math.round(percentage);
+
+            if (percentage > 70) {
+                feedback.innerText = "⚠️ صوتك مرتفع جداً!";
+                feedback.style.color = "#ef4444";
+                if(navigator.vibrate) navigator.vibrate(50);
+            } else if (percentage > 20) {
+                feedback.innerText = "✅ مستوى صوت مناسب";
+                feedback.style.color = "#10b981";
+            } else {
+                feedback.innerText = "💤 هدوء أو صوت منخفض";
+                feedback.style.color = "#60a5fa";
+            }
+
+            requestAnimationFrame(updateMeter);
+        }
+        updateMeter();
+    } catch (err) {
+        console.error(err);
+        alert("تأكد من إعطاء صلاحية الميكروفون من إعدادات المتصفح (أيقونة القفل بجانب الرابط)");
+    }
+};    </script>
+</body>
+</html>
